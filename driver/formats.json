@@ -1,0 +1,47 @@
+{
+  "rates": [
+    32000,
+    44100,
+    48000,
+    64000,
+    88200,
+    96000,
+    128000,
+    176400,
+    192000,
+    256000,
+    352800,
+    384000
+  ],
+  "channels": [
+    2,
+    4,
+    6,
+    8
+  ],
+  "encodings": [
+    {
+      "bits": 16,
+      "sub": "PCM"
+    },
+    {
+      "bits": 24,
+      "sub": "PCM"
+    },
+    {
+      "bits": 32,
+      "sub": "PCM"
+    },
+    {
+      "bits": 32,
+      "sub": "IEEE_FLOAT"
+    }
+  ],
+  "formatCount": 192,
+  "default": {
+    "rate": 48000,
+    "channels": 2,
+    "bits": 16,
+    "encoding": "PCM"
+  }
+}

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>Auralis</AssemblyName>
+    <RootNamespace>Auralis.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.4.0</Version>
+    <ApplicationIcon>../../assets/branding/auralis.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Auralis.Core/Auralis.Core.csproj" />
+    <Content Include="../../assets/branding/auralis.ico" Link="Assets/auralis.ico" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <Resource Include="../../assets/branding/auralis-32.png" Link="Assets/auralis-32.png" />
+  </ItemGroup>
+</Project>

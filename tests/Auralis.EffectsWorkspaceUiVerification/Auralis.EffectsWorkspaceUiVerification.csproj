@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Auralis.App/Auralis.App.csproj" />
+    <Content Include="../../src/Auralis.App/App.xaml" Link="App-styles.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="../../assets/branding/auralis-32.png" Link="Assets/auralis-32.png" />
+  </ItemGroup>
+</Project>

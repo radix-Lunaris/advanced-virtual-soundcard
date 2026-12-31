@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Review the already-built artifact without rebuilding shared production outputs. -->
+    <Reference Include="Auralis.Core"><HintPath>../../../src/Auralis.Core/bin/$(Configuration)/net10.0-windows/Auralis.Core.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

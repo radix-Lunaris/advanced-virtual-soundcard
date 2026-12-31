@@ -1,0 +1,20 @@
+{
+  "format": "ICO with 32-bit RGBA PNG frames",
+  "file": "E:\\CODEX\\虚拟声卡\\assets\\branding\\auralis.ico",
+  "bytes": 24700,
+  "verifiedDimensions": [
+    16,
+    20,
+    24,
+    32,
+    40,
+    48,
+    64,
+    128,
+    256
+  ],
+  "transparentCorners": true,
+  "windowsNativeLoadImage": true,
+  "source": "Original native SVG shapes rendered by scripts/New-AuralisIcon.ps1",
+  "previewReviewed": true
+}

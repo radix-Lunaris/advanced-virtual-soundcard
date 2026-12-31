@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Auralis.Core/Auralis.Core.csproj" />
+    <Compile Include="../../src/Auralis.App/Workspaces/EffectsWorkspace.cs" Link="Production/EffectsWorkspace.cs" />
+    <Compile Include="../../src/Auralis.App/Controls/RotaryKnob.cs" Link="Production/RotaryKnob.cs" />
+    <Compile Include="../../src/Auralis.App/Controls/ConsoleDrawing.cs" Link="Production/ConsoleDrawing.cs" />
+    <Content Include="../../src/Auralis.App/App.xaml" Link="App-styles.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <Resource Include="../../assets/branding/auralis-32.png" Link="Assets/auralis-32.png" />
+  </ItemGroup>
+</Project>

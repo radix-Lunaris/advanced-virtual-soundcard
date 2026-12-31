@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PlatformTarget>x64</PlatformTarget>
+    <AssemblyName>Auralis.Setup</AssemblyName>
+    <RootNamespace>Auralis.Setup</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Auralis.Setup.Program</StartupObject>
+    <Version>0.4.0</Version>
+    <Product>Auralis 安装程序</Product>
+    <Description>Auralis 离线安装程序</Description>
+    <ApplicationIcon>../../assets/branding/auralis.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="../../assets/branding/auralis-32.png" Link="Assets/auralis-32.png" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(SetupPayloadDirectory)' != ''">
+    <EmbeddedResource Include="$(SetupPayloadDirectory)/payload.zip" LogicalName="Auralis.Setup.Payload.zip" />
+    <EmbeddedResource Include="$(SetupPayloadDirectory)/payload-manifest.json" LogicalName="Auralis.Setup.Payload.json" />
+  </ItemGroup>
+  <Target Name="RequireOfflinePayload" BeforeTargets="PrepareForPublish" Condition="'$(PublishSingleFile)' == 'true'">
+    <Error Condition="'$(SetupPayloadDirectory)' == '' Or !Exists('$(SetupPayloadDirectory)/payload-manifest.json') Or !Exists('$(SetupPayloadDirectory)/payload.zip')" Text="Use scripts/Build-Installer.ps1 to publish a complete offline installer." />
+  </Target>
+</Project>

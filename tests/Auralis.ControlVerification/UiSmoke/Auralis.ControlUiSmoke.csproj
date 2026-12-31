@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0-windows</TargetFramework><UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../../src/Auralis.Core/Auralis.Core.csproj" /><Compile Include="../../../src/Auralis.App/Studio.cs" Link="Studio.cs" /><Compile Include="../../../src/Auralis.App/Workspaces/ControlWorkspace.cs" Link="ControlWorkspace.cs" /><Compile Include="../../../src/Auralis.App/Workspaces/NetworkWorkspace.cs" Link="NetworkWorkspace.cs" /><Content Include="../../../src/Auralis.App/App.xaml" Link="App-styles.xaml" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+</Project>
