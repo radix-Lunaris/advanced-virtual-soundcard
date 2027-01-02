@@ -59,6 +59,8 @@ public sealed partial class MainWindow
         Loaded += async (_, _) => await StartSessionAsync();
         IsVisibleChanged += (_, _) => UpdatePresentation();
         StateChanged += (_, _) => UpdatePresentation();
+        Activated += (_, _) => UpdatePresentation();
+        Deactivated += (_, _) => UpdatePresentation();
         Closed += (_, _) =>
         {
             _trayIcon?.Dispose(); _trayIcon = null;

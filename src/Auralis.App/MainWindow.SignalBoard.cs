@@ -97,8 +97,20 @@ public sealed partial class MainWindow
         {
             sends = new UniformGrid { Height = 50 };
             foreach (var bus in _configuration.Outputs) sends.Children.Add(SendPoint(id, bus.Id));
-            DockPanel.SetDock(sends, Dock.Bottom);
-            body.Children.Add(sends);
+            var destinations = new DockPanel();
+            var caption = Studio.Label("发送到", 10.5, Studio.Soft);
+            caption.Margin = new Thickness(3, 0, 0, 3);
+            DockPanel.SetDock(caption, Dock.Top);
+            destinations.Children.Add(caption);
+            destinations.Children.Add(sends);
+            var sendArea = new Border
+            {
+                Tag = "send-destinations", Child = destinations, Background = Studio.Inset,
+                CornerRadius = new CornerRadius(6), Padding = new Thickness(3, 4, 3, 3),
+                Margin = new Thickness(0, 5, 0, 0)
+            };
+            DockPanel.SetDock(sendArea, Dock.Bottom);
+            body.Children.Add(sendArea);
         }
 
         var mute = new ToggleButton { Tag = "mute", Content = "静音", ToolTip = "静音" };
@@ -112,8 +124,9 @@ public sealed partial class MainWindow
             AutomationProperties.SetName(button, $"{code} {button.ToolTip}");
             switches.Children.Add(button);
         }
-        // Keep the mute row full width when the sends form a side column.
-        body.Children.Insert(1, switches);
+        // Sends stay at the foot of the strip; mute/solo sits above them at every size.
+        DockPanel.SetDock(switches, Dock.Bottom);
+        body.Children.Add(switches);
 
         var levels = new Grid { HorizontalAlignment = HorizontalAlignment.Center };
         levels.ColumnDefinitions.Add(new());
@@ -136,34 +149,17 @@ public sealed partial class MainWindow
         _stripBorders[id] = border;
         void ArrangeStrip(double width, double height)
         {
-            bool side = source && width >= 154 && height >= 420;
             switches.Columns = 2;
             switches.Height = height >= 510 ? 38 : 28;
-            DockPanel.SetDock(switches, Dock.Bottom);
             double space = width - 14;
             if (sends != null)
             {
                 int count = sends.Children.Count;
-                if (side)
-                {
-                    double available = height - switches.Height - 205;
-                    int columns = count * 30 <= available ? 1 : 2;
-                    sends.Columns = columns;
-                    sends.Width = Math.Min(Math.Min(54 * columns, width * .29), space - 85);
-                    sends.Height = Math.Min(available, Math.Ceiling((double)count / columns) * 38);
-                    sends.VerticalAlignment = VerticalAlignment.Center;
-                    space -= sends.Width;
-                    DockPanel.SetDock(sends, Dock.Right);
-                }
-                else
-                {
-                    sends.Columns = count >= 5 && space >= 106 ? 5 : Math.Min(count, Math.Max(3, Math.Min(5, (int)(space / 24))));
-                    sends.Width = double.NaN;
-                    sends.Height = Math.Ceiling((double)count / sends.Columns) * (height >= 510 ? 32 : 26);
-                    DockPanel.SetDock(sends, Dock.Bottom);
-                }
+                double available = space - 4;
+                sends.Columns = Math.Min(count, Math.Clamp((int)(available / 22), 3, 5));
+                sends.Height = Math.Ceiling((double)count / sends.Columns) * (height >= 510 ? 32 : 26);
                 foreach (ToggleButton point in sends.Children)
-                    point.FontSize = (side ? sends.Width : space) / sends.Columns >= 28 ? 13 : 10.5;
+                    point.FontSize = available / sends.Columns >= 28 ? 13 : 10.5;
             }
             levels.Width = Math.Clamp(space, 60, 136);
         }

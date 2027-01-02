@@ -5,7 +5,7 @@
 
 Windows x64 原生音频工作站：WPF 控制台、自制 WaveRT 驱动、音频引擎和独立 ASIO 模块。输入通道和输出通道在安装时分别选择 1–10 条，默认各 3 条。输入只公开为 Windows 播放入口，虚拟输出只公开为 Windows 录音出口，引擎通过带版本协议的私有 KS PCM 桥接读写驱动。混音内部使用 float32，最高配置为 384 kHz；外部格式仍以接口和设备的实际协商结果为准。
 
-**当前版本为 1.3.1。** 标题栏和设置页显示当前运行版本。混音台分为输入和输出两页，每条通道独立调节增益、音效和路由。拓扑页展示活跃信号和已配置的连接，点击节点可返回对应通道。设置页可管理强制自启动和 Windows 虚拟设备名称。登录自启动时仅显示托盘图标。详见 [安装与更新](docs/TEST-SIGNED-INSTALL.md) 和 [版本规则](docs/VERSIONING.md)。
+**当前版本为 2.0.0。** 标题栏和设置页显示当前运行版本。混音台分为输入和输出两页，每条通道独立调节增益、音效和路由，发送目标固定在卡片底部。拓扑页默认展示全部已配置连线，悬停可追踪单路，点击节点可返回对应通道；输入卡片可展开完整的应用会话列表并标明当前发声来源。设置页可管理强制自启动和 Windows 虚拟设备名称。登录自启动时仅显示托盘图标。详见 [安装与更新](docs/TEST-SIGNED-INSTALL.md) 和 [版本规则](docs/VERSIONING.md)。
 
 ## 运行与构建
 
@@ -40,7 +40,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify.ps1 -IncludeN
 | 工作区 | 已编写的处理路径，验收范围见功能表 |
 | --- | --- |
 | 混音台 | 输入、输出分页，每个通道都有独立电平表、推子、音效和格式入口。推子悬停时滚轮每格微调 0.1 dB，右击发送按钮可调节发送增益 |
-| 拓扑 | 查看直达发送、处理后电平、设备和 Windows 应用会话，悬停聚焦路径，单击通道进入对应的混音台。密集连线自动切换为矩阵 |
+| 拓扑 | 默认常驻全部连线，活跃路径流动发光，上游出口静音为红色，空闲连接为灰色；卡片独立显示节点状态。悬停聚焦路径，单击定位混音台，展开完整应用列表。仅应用前台且位于此页时采样与动画 |
 | 设置 | 强制自启动及 Windows 通道名称 |
 | 音效 | 从通道条直接进入对应音效，支持简单调节、高级参数、预设和独立开关 |
 | 混响与延时 | 音效页内两条辅助效果通道，简易预设、发送 / 返回勾选，保留前/后推子发送、高级参数及可选采样峰值前瞻限幅 |
@@ -87,6 +87,8 @@ flowchart LR
 
 输入来源只提供自动虚拟输入、播放器 / 网络输入及物理录音设备，不列出本软件的虚拟 Input / Bus 端点，避免误选回环。“音效”独立母页分简单调节、高级参数、混响与延时。新配置的全部音效与输出保护默认关闭；选择预设或调整滑块不会自行打开音效，使用开关显式开启。“关闭全部音效”保留主音量、声像、设备和路由；正常启动与覆盖更新保留用户已保存的音效开关。
 
+拓扑连线按上游处理后峰值、发送增益和声道映射估算活跃状态，不表示最终混合电平，也不包含效果返回或相位抵消。应用列表按 Windows 会话峰值每秒抽样，活动会话不直接等同正在发声；峰值不可读时明确显示。电平表按 −60～0 dBFS 映射，绿色低于 −9、橙色 −9～−3、红色 −3～0，橙红区按 dB 范围保持较短，横向表分隔三色区间。
+
 界面采用专业音频单位：Sample Rate 使用 kHz，Buffer Size 使用 samples（每声道采样点数），电平和增益使用 dBFS / dB。引擎缓冲旁的毫秒值仅表示单个处理缓冲的时长，例如 48 kHz 下 256 samples 为 5.33 ms；硬件缓冲、DSP、转换器及外部软件另有延迟，不能据此推断实际往返延迟。
 
 ## 处理边界
@@ -101,7 +103,7 @@ flowchart LR
 
 ## 驱动与安装
 
-1.3.0 单文件离线安装包包含应用、引擎、.NET 10、0.3.5.0 测试驱动和公钥证书。ASIO 可通过 -IncludeAsio 另行加入。默认播放入口名为 Auralis Input 1–10，录音出口名为 Auralis Output 1–10。已有自定义名称继续保留。
+2.0.0 单文件离线安装包包含应用、引擎、.NET 10、0.3.5.0 测试驱动和公钥证书。ASIO 可通过 -IncludeAsio 另行加入。默认播放入口名为 Auralis Input 1–10，录音出口名为 Auralis Output 1–10。已有自定义名称继续保留。
 
 此 EXE 的「完整」指同时包含应用和测试驱动，不表示微软生产签名或所有专业功能均已完成实机验收。此前测试记录不保证此版本在其他 Windows 配置或重启后可加载；安装器不修改系统安全策略。证书授权和失败排查见 [中文安装指南](docs/TEST-SIGNED-INSTALL.md)。
 
@@ -115,7 +117,7 @@ pwsh -NoProfile -File scripts/Sign-Driver.ps1
 # 构建完整测试签名单文件离线安装程序（不安装、不注册 ASIO）
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Build-Installer.ps1 -TestSigned
 # 只读验证 EXE，结果及截图保留在 artifacts 下的新目录
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-SetupExe.ps1 -InstallerPath artifacts/Auralis-Setup-1.3.0-win-x64.exe
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Verify-SetupExe.ps1 -InstallerPath artifacts/Auralis-Setup-2.0.0-win-x64.exe
 # 只显示计划
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/Install-Auralis.ps1 -Plan -InputCount 3 -OutputCount 3
 # 可选：生成开发用文件夹包，保留 Setup.cmd 入口

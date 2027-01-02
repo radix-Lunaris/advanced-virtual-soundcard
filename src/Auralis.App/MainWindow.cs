@@ -209,7 +209,7 @@ public sealed partial class MainWindow : Window
             if (_presenting)
             {
                 if (ReferenceEquals(_workspace.Content, _consoleWorkspace)) RefreshLevels(current);
-                else if (_workspace.Content is TopologyPage page) page.UpdateMeters(current);
+                else if (_workspace.Content is TopologyPage { IsLive: true } page) page.UpdateMeters(current);
                 _stats.Text = $"Float32   ·   估算延迟 {current.LatencyMs:0.0} ms   ·   XRUN {current.Xruns}";
                 RefreshDeviceFormatStatus(current);
             }

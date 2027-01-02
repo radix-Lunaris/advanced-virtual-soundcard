@@ -22,6 +22,6 @@ The adjacent local-tools/custom-patch/Repository-Discovery.ps1, Source-Selection
 
 # Version authority and update preservation
 
-The owner authorized 1.0.0 for this iteration. Use major.minor.patch with optional prerelease/build suffixes. Only the owner can authorize the first major component to change. Choose minor, patch and suffix increments without asking. Keep app and setup versions aligned and default packaging sourced from the app project; see docs/VERSIONING.md.
+The owner explicitly authorized 2.0.0 for the topology and mixer layout iteration. Use major.minor.patch with optional prerelease/build suffixes. Only the owner can authorize the first major component to change. Choose minor, patch and suffix increments without asking. Keep app and setup versions aligned and default packaging sourced from the app project; see docs/VERSIONING.md.
 
 Existing installations must update in place without uninstalling first. Preserve user scenes, profiles, routing, installation identity, channel limits and existing administrator startup preferences. The optional installer startup registration runs after a successful install/update commit, targets the initiating user and preserves a previously disabled startup switch. Retain the common command interface and local development-tool compatibility. The public scripts/Auralis.Startup.ps1 supports this installer feature; standalone local registration launchers remain outside Git.

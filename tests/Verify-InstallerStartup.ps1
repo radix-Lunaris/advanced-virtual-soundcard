@@ -146,7 +146,7 @@ Assert-Startup ($null -eq $script:state.Run -and $null -eq $script:state.Marker)
 
 $version=Get-AuralisSourceVersion
 [xml]$setup=Get-Content -LiteralPath (Join-Path $repository 'installer/Auralis.Setup/Auralis.Setup.csproj') -Raw
-Assert-Startup ($version -match '^1\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$') 'The owner-authorized 1.x three-part source version was not applied.'
+Assert-Startup ($version -match '^2\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$') 'The owner-authorized 2.x three-part source version was not applied.'
 Assert-Startup ($setup.Project.PropertyGroup.Version -ceq $version) 'App and installer source versions disagree.'
 foreach ($scriptName in @('Build-Installer.ps1','Package-Auralis.ps1')) {
     $plan=& (Join-Path $repository ('scripts/'+$scriptName)) -Plan | Out-String | ConvertFrom-Json

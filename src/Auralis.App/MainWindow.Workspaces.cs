@@ -95,11 +95,16 @@ public sealed partial class MainWindow
         RefreshEffectsWorkspace();
     }
 
+    private TopologyPage? _pollingTopology;
+
     private void UpdateWorkspacePolling()
     {
-        bool live = _presenting && !_smokeTesting && _workspace.Content is TopologyPage;
+        bool live = _presenting && IsActive && !_smokeTesting && _workspace.Content is TopologyPage;
         _engine.MonitorSends(live);
-        if (_workspace.Content is TopologyPage topology) topology.SetLive(live);
+        var topology = _workspace.Content as TopologyPage;
+        if (!ReferenceEquals(topology, _pollingTopology)) _pollingTopology?.SetLive(false);
+        _pollingTopology = topology;
+        topology?.SetLive(live);
         foreach (var page in _functionalPages.Values)
         {
             var visible = _presenting && ReferenceEquals(page, _workspace.Content);

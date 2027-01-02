@@ -6,7 +6,12 @@ namespace Auralis.Core.Control;
 /// <summary>A current Windows render-session instance. Volume is a scalar in [0, 1].</summary>
 public sealed record WindowsAudioSessionInfo(
     string EndpointId, string EndpointName, string SessionInstanceId, uint ProcessId,
-    string DisplayName, float Volume, bool IsMuted, bool IsActive, bool IsSystemSounds);
+    string DisplayName, float Volume, bool IsMuted, bool IsActive, bool IsSystemSounds)
+{
+    /// <summary>Optional read-only session peak in [0, 1]. Null means metering was not
+    /// requested or Windows did not provide it; activity alone does not imply sound.</summary>
+    public float? Peak { get; init; }
+}
 
 public sealed record WindowsAudioSessionEndpoint(
     string Id, string Name, IReadOnlyList<WindowsAudioSessionInfo> Sessions, string? Error);
@@ -29,7 +34,9 @@ public sealed class WindowsAudioSessions
     /// a paused application can still be adjusted. Per-endpoint failures remain visible.</summary>
     public WindowsAudioSessionSnapshot ReadSnapshot() => ReadSnapshot(null);
 
-    public WindowsAudioSessionSnapshot ReadSnapshot(IReadOnlySet<string>? endpointIds)
+    public WindowsAudioSessionSnapshot ReadSnapshot(IReadOnlySet<string>? endpointIds) => ReadSnapshot(endpointIds, false);
+
+    public WindowsAudioSessionSnapshot ReadSnapshot(IReadOnlySet<string>? endpointIds, bool includePeaks)
     {
         EnsureWindows();
         bool ownsCom = WasapiNative.InitializeCom();
@@ -51,7 +58,7 @@ public sealed class WindowsAudioSessions
                     WasapiNative.Check(device.GetId(out id), "读取应用播放端点 ID");
                     if (endpointIds != null && !endpointIds.Contains(id)) continue;
                     name = WasapiNative.GetName(device);
-                    endpoints.Add(ReadEndpoint(device, id, name));
+                    endpoints.Add(ReadEndpoint(device, id, name, includePeaks));
                 }
                 catch (Exception error) when (error is COMException or InvalidCastException or InvalidDataException)
                 {
@@ -89,7 +96,7 @@ public sealed class WindowsAudioSessions
             WasapiNative.Check(((ISessionSimpleVolume)control).SetMute(mute, ref context), "设置应用会话静音");
         });
 
-    private static WindowsAudioSessionEndpoint ReadEndpoint(IMMDevice device, string id, string name)
+    private static WindowsAudioSessionEndpoint ReadEndpoint(IMMDevice device, string id, string name, bool includePeaks)
     {
         ISessionManager2? manager = null;
         ISessionEnumerator? sessions = null;
@@ -120,7 +127,10 @@ public sealed class WindowsAudioSessions
                     WasapiNative.Check(volume.GetMute(out bool muted), "读取应用会话静音");
                     if (string.IsNullOrWhiteSpace(instanceId) || !float.IsFinite(scalar) || scalar is < 0 or > 1)
                         throw new InvalidDataException("Windows 返回了无效的应用会话信息。");
-                    result.Add(new(id, name, instanceId, processId, ResolveName(displayName, processId, system), scalar, muted, state == 1, system));
+                    result.Add(new(id, name, instanceId, processId, ResolveName(displayName, processId, system), scalar, muted, state == 1, system)
+                    {
+                        Peak = includePeaks ? ReadPeak(session) : null
+                    });
                 }
                 catch (Exception error) when (error is COMException or InvalidCastException or InvalidDataException)
                 {
@@ -137,6 +147,19 @@ public sealed class WindowsAudioSessions
             WasapiNative.Release(sessions);
             WasapiNative.Release(manager);
         }
+    }
+
+    private static float? ReadPeak(ISessionControl session)
+    {
+        try
+        {
+            // QueryInterface uses the same RCW; the owning session is released once by
+            // ReadEndpoint. A missing meter must not discard the rest of the session.
+            if (((ISessionMeter)session).GetPeakValue(out float peak) >= 0 && float.IsFinite(peak) && peak is >= 0 and <= 1)
+                return peak;
+        }
+        catch (Exception error) when (error is COMException or InvalidCastException) { }
+        return null;
     }
 
     private static void ChangeSession(string endpointId, string instanceId, Action<ISessionControl2> change)
@@ -275,4 +298,14 @@ internal interface ISessionSimpleVolume
     [PreserveSig] int GetMasterVolume(out float volume);
     [PreserveSig] int SetMute([MarshalAs(UnmanagedType.Bool)] bool mute, ref Guid eventContext);
     [PreserveSig] int GetMute([MarshalAs(UnmanagedType.Bool)] out bool mute);
+}
+
+// Windows SDK 10.0.26100.0 Endpointvolume.h, IAudioMeterInformation vtable.
+[ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("C02216F6-8C67-4B5B-9D00-D008E73E0064")]
+internal interface ISessionMeter
+{
+    [PreserveSig] int GetPeakValue(out float peak);
+    [PreserveSig] int GetMeteringChannelCount(out uint count);
+    [PreserveSig] int GetChannelsPeakValues(uint count, [Out, MarshalAs(UnmanagedType.LPArray, SizeParamIndex = 0)] float[] peaks);
+    [PreserveSig] int QueryHardwareSupport(out uint mask);
 }
