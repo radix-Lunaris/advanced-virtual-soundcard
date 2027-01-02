@@ -14,7 +14,7 @@ internal static class Program
         UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Disallow
     };
 
-    private const string CommandHelp = Usage + " | rename-channels --receipt <absolute path> --names <base64> | capture-channel-names --receipt <path> | restore-channel-names --receipt <path> | channel-names-status --receipt <path> | reload-driver --receipt <path>";
+    private const string CommandHelp = Usage + " | rename-channels --receipt <absolute path> --names <base64> | capture-channel-names --receipt <path> | restore-channel-names --receipt <path> | channel-names-status --receipt <path> | reload-driver --receipt <path> [--only-stopped]";
 
     private static int Main(string[] args)
     {
@@ -126,9 +126,9 @@ internal static class Program
                     }
                     return 0;
                 case "reload-driver":
-                    RequireOnly(options, "--receipt");
+                    RequireOnly(options, "--receipt", "--only-stopped");
                     RequireAdministrator();
-                    return ReloadDriver(RequiredPath(options, "--receipt"));
+                    return ReloadDriver(RequiredPath(options, "--receipt"), options.ContainsKey("--only-stopped"));
                 case "driver-status":
                     RequireOnly(options, "--receipt");
                     return DriverStatus(RequiredPath(options, "--receipt"), restart: false);
@@ -171,12 +171,12 @@ internal static class Program
         if (File.Exists(RecoveryPath(receiptPath))) AssertMaintenanceJournal(receipt, ReadRecovery(receiptPath));
     }
 
-    private static int ReloadDriver(string receiptPath)
+    private static int ReloadDriver(string receiptPath, bool onlyStopped)
     {
         var receipt = ReadReceipt(receiptPath);
         AssertMaintenanceAllowed(receiptPath, receipt);
         using var manager = new DeviceManager();
-        var status = DriverLifecycle.Reload(receipt, new NativeDriverLifecycleBackend(manager));
+        var status = DriverLifecycle.Reload(receipt, new NativeDriverLifecycleBackend(manager), restartHealthy: !onlyStopped);
         if (status.RebootRequired && !receipt.RebootRequired)
         {
             receipt.RebootRequired = true;
@@ -431,7 +431,7 @@ internal static class Program
         {
             string key = args[i];
             string value;
-            if (key is "--test-signed" or "--confirm-count-change") value = "true";
+            if (key is "--test-signed" or "--confirm-count-change" or "--only-stopped") value = "true";
             else
             {
                 if (++i >= args.Length || args[i].StartsWith("--", StringComparison.Ordinal)) throw new ArgumentException("Each option requires a value: " + key);

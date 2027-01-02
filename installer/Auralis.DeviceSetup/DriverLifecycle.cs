@@ -18,9 +18,10 @@ internal static class DriverLifecycle
     internal static DriverLifecycleStatus Read(DeviceReceipt receipt, IDriverLifecycleBackend backend) => Run(receipt, backend, false);
     internal static DriverLifecycleStatus Restart(DeviceReceipt receipt, IDriverLifecycleBackend backend) => Run(receipt, backend, true);
 
-    internal static DriverLifecycleStatus Reload(DeviceReceipt receipt, IDriverLifecycleBackend backend) => Run(receipt, backend, true, force: true);
+    internal static DriverLifecycleStatus Reload(DeviceReceipt receipt, IDriverLifecycleBackend backend, bool restartHealthy = true) =>
+        Run(receipt, backend, true, force: restartHealthy, stopOnFailure: true);
 
-    private static DriverLifecycleStatus Run(DeviceReceipt receipt, IDriverLifecycleBackend backend, bool restart, bool force = false)
+    private static DriverLifecycleStatus Run(DeviceReceipt receipt, IDriverLifecycleBackend backend, bool restart, bool force = false, bool stopOnFailure = false)
     {
         Program.ValidateReceipt(receipt);
         if (restart && receipt.TransactionState != "complete")
@@ -29,7 +30,10 @@ internal static class DriverLifecycle
         foreach (var entry in receipt.Devices) backend.VerifyIdentity(entry);
         var before = receipt.Devices.Select(backend.ReadStatus).ToArray();
         var result = new List<DriverDeviceStatus>(before.Length);
-        bool halted = force && (backend.RebootRequired || before.Any(x => x.ProblemCode == 14 || !x.Present));
+        // An update can reconnect the engine without stopping healthy audio nodes.
+        // Both reload policies remain bounded when Windows cannot finish online.
+        bool bounded = force || stopOnFailure;
+        bool halted = bounded && (backend.RebootRequired || before.Any(x => x.ProblemCode == 14 || !x.Present));
         for (int index = 0; index < before.Length; index++)
         {
             var state = before[index];
@@ -42,13 +46,13 @@ internal static class DriverLifecycle
                 state = backend.ReadStatus(receipt.Devices[index]);
                 if (error is not null) state = state with { Error = error + (state.Error is null ? "" : "; " + state.Error) };
                 result.Add(state with { RestartAttempted = true });
-                if (force && (backend.RebootRequired || !state.Present || !state.Started || state.ProblemCode != 0 ||
+                if (bounded && (backend.RebootRequired || !state.Present || !state.Started || state.ProblemCode != 0 ||
                     state.Error is not null || error is not null)) halted = true;
             }
             catch (Exception failure)
             {
                 // Preserve the last known native status while accurately reporting the failed query.
-                if (force) halted = true;
+                if (bounded) halted = true;
                 result.Add(state with { Started = false, Error = string.Join("; ", new[] { error, NativeErrors.DescribeException(failure) }.Where(item => item is not null)), RestartAttempted = true });
             }
         }

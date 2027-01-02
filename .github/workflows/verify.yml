@@ -19,6 +19,8 @@ jobs:
         run: dotnet run --project tests/Auralis.NamingVerification -c Release
       - name: Verify driver update lifecycle and name history
         run: dotnet run --project installer/Auralis.DeviceSetup/tests -c Release -- --update-only
+      - name: Verify bounded online driver recovery
+        run: dotnet run --project tests/Auralis.DriverLifecycleIndependentVerification -c Release
       - name: Verify driver recovery client
         run: dotnet run --project tests/Auralis.DriverRecoveryClientReview -c Release
       - name: Verify login startup recovery

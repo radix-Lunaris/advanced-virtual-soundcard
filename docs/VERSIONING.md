@@ -10,4 +10,4 @@ src/Auralis.App/Auralis.App.csproj 的 Version 是默认打包版本来源，安
 
 本地 Configure-Custom-Patch.cmd 无须更改，继续从目标应用项目识别源码版本，调用默认构建入口时即使用该版本。
 
-Windows 驱动 INF 的四段 DriverVer 属于独立的驱动包版本，应用 1.3.0 沿用 0.3.5.0 驱动包，包含新的英文端点默认名。驱动版本变化须走驱动构建与签名验证流程。
+Windows 驱动 INF 的四段 DriverVer 属于独立的驱动包版本，应用 1.3.1 沿用 0.3.5.0 驱动包，包含新的英文端点默认名。驱动版本变化须走驱动构建与签名验证流程。

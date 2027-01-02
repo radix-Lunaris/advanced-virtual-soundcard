@@ -1,4 +1,4 @@
-﻿# Exercise both installer call sites without opening a wizard, registering a
+# Exercise both installer call sites without opening a wizard, registering a
 # device, changing certificate trust or requiring administrative rights.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -25,7 +25,10 @@ function Invoke-AuralisDeviceInstall($Helper, $Arguments) {
         $second = @{}; foreach ($key in $device.Keys) { $second[$key]=$device[$key] }; $second.instanceId='test-output'
         return @{ Output = (@{ allStarted=$ready; devices=@($device,$second); rebootRequired=($scenario -eq 'status-reboot') } | ConvertTo-Json -Depth 4) }
     }
-    if ($verb -eq 'reload-driver') { return @{Output='{"allStarted":true,"rebootRequired":false}';Diagnostics=''} }
+    if ($verb -eq 'reload-driver') {
+        if ($Arguments -notcontains '--only-stopped') { throw 'Updates must use the recovery-only reload policy.' }
+        return @{Output='{"allStarted":true,"rebootRequired":false}';Diagnostics=''}
+    }
     if ($verb -ne $operation) { throw "Unexpected helper action: $verb" }
     if ($scenario -eq 'helper-failure') { throw 'Helper failed' }
     @{ inputCount=1;outputCount=1;devices=@(@{instanceId='test'},@{instanceId='test-output'}); rebootRequired=($scenario -eq 'receipt-reboot') } | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath $receiptPath

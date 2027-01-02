@@ -51,6 +51,12 @@ public sealed partial class MainWindow
         var identity = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(15, 0, 0, 0) };
         identity.Children.Add(new Image { Source = Icon, Width = 26, Height = 26, Margin = new Thickness(0, 0, 8, 0) });
         identity.Children.Add(Text("Auralis", 17, null, FontWeights.SemiBold));
+        var version = Studio.Label("v" + AppVersion.Current, 12, Studio.Soft);
+        version.Name = "ApplicationVersionLabel";
+        version.Margin = new Thickness(8, 0, 0, 0);
+        version.ToolTip = "当前运行的 Auralis 版本";
+        AutomationProperties.SetName(version, "当前版本 " + AppVersion.Current);
+        identity.Children.Add(version);
         identity.Children.Add(Studio.Divider(true)); title.Children.Add(identity);
         var section = Studio.Label("音频工作站", 13, Studio.Soft);
         Grid.SetColumn(section, 1); title.Children.Add(section);

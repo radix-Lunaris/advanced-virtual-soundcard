@@ -105,6 +105,57 @@ internal static class Program
         var flagResult = DriverLifecycle.Read(receipt, rebootFlag);
         Check(flagResult.AllStarted && flagResult.RebootRequired, "Actual node-running state and native restart-required flag remain distinct");
 
+        var healthyUpdate = new Fake(receipt);
+        healthyUpdate.RestartAction = _ => healthyUpdate.RebootRequired = true;
+        var online = DriverLifecycle.Reload(receipt, healthyUpdate, restartHealthy: false);
+        Check(online.AllStarted && !online.RebootRequired && healthyUpdate.Restarts.Count == 0,
+            "A healthy update never requests PROPCHANGE and cannot introduce its native reboot flag");
+        Check(online.Devices.All(x => !x.RestartAttempted), "Healthy update nodes accurately report no attempted restart");
+
+        var selective = new Fake(receipt);
+        selective.Stopped(receipt.Devices[1], 31);
+        selective.RestartAction = entry => selective.Healthy(entry);
+        online = DriverLifecycle.Reload(receipt, selective, restartHealthy: false);
+        Check(online.AllStarted && selective.Restarts.SequenceEqual([receipt.Devices[1].InstanceId]),
+            "An online update recovers only its stopped device once and preserves healthy nodes");
+        Check(selective.Events.Take(receipt.Devices.Count).All(x => x.StartsWith("verify:")),
+            "Selective update verifies every owned identity before recovery");
+
+        var pendingOnline = new Fake(receipt);
+        pendingOnline.Stopped(receipt.Devices[0], 14);
+        online = DriverLifecycle.Reload(receipt, pendingOnline, restartHealthy: false);
+        Check(online.RebootRequired && pendingOnline.Restarts.Count == 0,
+            "A real Code 14 remains a reboot requirement without any online restart attempt");
+        var nativePending = new Fake(receipt) { RebootRequired = true };
+        online = DriverLifecycle.Reload(receipt, nativePending, restartHealthy: false);
+        Check(online.RebootRequired && nativePending.Restarts.Count == 0, "Selective updates preserve existing native reboot requirements");
+
+        foreach (bool nativeFlag in new[] { false, true })
+        {
+            var interrupted = new Fake(receipt);
+            foreach (var entry in receipt.Devices) interrupted.Stopped(entry, 31);
+            interrupted.RestartAction = entry =>
+            {
+                if (nativeFlag) { interrupted.Healthy(entry); interrupted.RebootRequired = true; }
+                else interrupted.Stopped(entry, 14);
+            };
+            online = DriverLifecycle.Reload(receipt, interrupted, restartHealthy: false);
+            Check(online.RebootRequired && interrupted.Restarts.Count == 1,
+                "Selective reload halts after a new " + (nativeFlag ? "native reboot flag" : "Code 14"));
+        }
+        var failedOnline = new Fake(receipt);
+        foreach (var entry in receipt.Devices) failedOnline.Stopped(entry, 31);
+        failedOnline.RestartAction = _ => throw new Win32Exception(5, "online fixture");
+        online = DriverLifecycle.Reload(receipt, failedOnline, restartHealthy: false);
+        Check(!online.AllStarted && !online.RebootRequired && failedOnline.Restarts.Count == 1,
+            "Selective update recovery stops after its first native failure without inventing a reboot");
+
+        var reloadOptions = (Dictionary<string, string>)Invoke("ParseOptions", (object)new[] { "--receipt", @"C:\fixture.json", "--only-stopped" })!;
+        Invoke("RequireOnly", reloadOptions, new[] { "--receipt", "--only-stopped" });
+        Check(reloadOptions["--only-stopped"] == "true", "Reload CLI accepts the explicit boolean recovery-only policy");
+        Reject(() => Invoke("RequireOnly", reloadOptions, new[] { "--receipt" }), "The new policy cannot be applied to unrelated helper commands");
+        Reject(() => Invoke("ParseOptions", (object)new[] { "--only-stopped", "--only-stopped" }), "Duplicate reload policy switches are rejected");
+
         foreach (string state in new[] { "planned", "registering" })
         {
             var unfinished = Receipt(); unfinished.TransactionState = state; var backend = new Fake(unfinished);

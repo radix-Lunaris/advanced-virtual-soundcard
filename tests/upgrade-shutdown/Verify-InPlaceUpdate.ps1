@@ -124,6 +124,7 @@ function Invoke-AuralisDeviceInstall([string]$FilePath, [string[]]$Arguments) {
             return [pscustomobject]@{Output='{"restored":1,"pending":false,"observed":6,"rebootRequired":false}';Diagnostics='';ExitCode=0}
         }
         'reload-driver' {
+            if ($Arguments -notcontains '--only-stopped') { throw 'An update must preserve healthy audio devices instead of forcing a reload.' }
             $script:reloads++
             if ($script:traceHooks) { Add-Content -LiteralPath (Join-Path $script:target 'hook-order.txt') -Value 'driver-reload' -Encoding Ascii }
             FailOnce 'reload'

@@ -33,6 +33,7 @@ public sealed partial class MainWindow
         DockPanel.SetDock(heading, Dock.Top);
         page.Children.Add(heading);
         heading.Children.Add(Studio.PageHeader("设置"));
+        heading.Children.Add(Studio.Label("Auralis v" + AppVersion.Current, 13, Studio.Soft));
         heading.Children.Add(BuildStartupPanel());
         var title = Studio.Label("Windows 通道名称", 17, Studio.Ink, true);
         title.Margin = new Thickness(2, 14, 0, 0);

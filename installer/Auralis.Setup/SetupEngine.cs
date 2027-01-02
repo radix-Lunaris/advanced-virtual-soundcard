@@ -426,7 +426,7 @@ public static class SetupEngine
             "upgrade-stop" => new("准备更新", "正在正常退出旧版 Auralis 并释放音频设备。"),
             "upgrade-backup" => new("备份旧版本", "保留旧应用与安装记录，用户场景和设置保持原位。"),
             "upgrade-driver" => new("更新虚拟驱动", "正在更新原有设备实例，不重复创建已有通道。"),
-            "upgrade-reload" => new("重载虚拟驱动", "正在统一重载 Auralis 设备，随后核对设备状态与通道名称。"),
+            "upgrade-reload" => new("连接音频设备", "正在检查驱动并恢复未启动设备，随后核对通道名称；打开应用后自动连接音频引擎。"),
             "upgrade-rollback" => new("恢复旧应用", "更新未完成，正在恢复旧应用与安装记录。"),
             "recovery-application" => new("恢复旧应用", "只还原应用组件；驱动包与恢复记录保持原位。"),
             "recovery-driver" => new("重试驱动恢复", "由 Windows 恢复旧驱动绑定，保留实际失败原因。"),

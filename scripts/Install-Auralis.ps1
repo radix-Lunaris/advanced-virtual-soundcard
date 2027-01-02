@@ -451,7 +451,8 @@ try {
     if ($rebootRequired) { Write-Output 'AURALIS_PROGRESS|restart-required|Windows must be restarted before using the new audio devices.' }
     Write-Output 'AURALIS_PROGRESS|complete|Installation completed.'
     if ($AppOnly) { Write-Output 'Installed Auralis app and engine only. No virtual audio driver or virtual devices were installed.' }
-    else { Write-Output "Installed Auralis with $InputCount virtual inputs and $OutputCount output buses. Driver activation may require a restart." }
+    elseif ($rebootRequired) { Write-Output "Installed Auralis with $InputCount virtual inputs and $OutputCount output buses. Windows requires a restart to finish driver activation." }
+    else { Write-Output "Installed Auralis with $InputCount virtual inputs and $OutputCount output buses. Audio devices are ready to use." }
 } catch {
     $originalError = $_
     $rollbackErrors = New-Object 'System.Collections.Generic.List[string]'

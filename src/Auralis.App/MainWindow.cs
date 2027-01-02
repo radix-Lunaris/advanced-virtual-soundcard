@@ -49,7 +49,7 @@ public sealed partial class MainWindow : Window
 
     internal MainWindow(bool deferConsole)
     {
-        Title = "Auralis Console · 音频工作站";
+        Title = $"Auralis {AppVersion.Current} · 音频工作站";
         Width = Math.Min(1360, SystemParameters.WorkArea.Width); Height = Math.Min(836, SystemParameters.WorkArea.Height); MinWidth = Math.Min(640, SystemParameters.WorkArea.Width); MinHeight = Math.Min(625, SystemParameters.WorkArea.Height);
         FontFamily = new FontFamily("Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI"); FontSize = 13;
         Background = Studio.Canvas; Foreground = Studio.Ink; UseLayoutRounding = true;
@@ -142,6 +142,7 @@ public sealed partial class MainWindow : Window
         var report = new
         {
             application = "Auralis",
+            version = AppVersion.Current,
             runtime = Environment.Version.ToString(),
             installedCounts = new { inputs = ProfileStore.ReadInstalledCounts().Inputs, outputs = ProfileStore.ReadInstalledCounts().Outputs },
             configuredInputs = _configuration.Inputs.Count,

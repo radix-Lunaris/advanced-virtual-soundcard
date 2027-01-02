@@ -523,12 +523,14 @@ function Invoke-AuralisInPlaceUpdate {
             $state = Get-AuralisUpdateDriverState $installedHelper $receiptPath
             $rebootRequired = [bool]($state.rebootRequired -or ($driverAttempted -and $driverReceipt.rebootRequired))
             if (!$rebootRequired -and !$old.Manifest.appOnly) {
-                # One whole-installation reload shares this round's before/after
-                # commands. No command is invoked once per channel.
-                Write-Output 'AURALIS_PROGRESS|upgrade-reload|Reloading the owned Auralis virtual sound card once before reopening the application.'
-                $reload = Invoke-AuralisDeviceInstall $installedHelper @('reload-driver', '--receipt', $receiptPath)
+                # One readiness/recovery pass shares this round's before/after commands.
+                # A forced PROPCHANGE on a healthy, in-use audio node can itself
+                # require a reboot. Reopening the app reconnects its engine instead.
+                Write-Output 'AURALIS_PROGRESS|upgrade-reload|Checking owned devices once, recovering only stopped devices before reconnecting the application audio engine.'
+                $reload = Invoke-AuralisDeviceInstall $installedHelper @('reload-driver', '--receipt', $receiptPath, '--only-stopped')
                 $reloadState = $reload.Output | ConvertFrom-Json
                 if ($reloadState.rebootRequired -isnot [bool] -or $reloadState.allStarted -isnot [bool]) { throw 'Invalid driver reload status.' }
+                Write-Output ('AURALIS_DRIVER_RELOAD|only-stopped|' + ($reloadState | ConvertTo-Json -Depth 8 -Compress))
                 $rebootRequired = [bool]$reloadState.rebootRequired
             }
             if (!$rebootRequired) {
