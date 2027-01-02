@@ -25,3 +25,12 @@ The adjacent local-tools/custom-patch/Repository-Discovery.ps1, Source-Selection
 The owner explicitly authorized 2.0.0 for the topology and mixer layout iteration. Use major.minor.patch with optional prerelease/build suffixes. Only the owner can authorize the first major component to change. Choose minor, patch and suffix increments without asking. Keep app and setup versions aligned and default packaging sourced from the app project; see docs/VERSIONING.md.
 
 Existing installations must update in place without uninstalling first. Preserve user scenes, profiles, routing, installation identity, channel limits and existing administrator startup preferences. The optional installer startup registration runs after a successful install/update commit, targets the initiating user and preserves a previously disabled startup switch. Retain the common command interface and local development-tool compatibility. The public scripts/Auralis.Startup.ps1 supports this installer feature; standalone local registration launchers remain outside Git.
+
+
+# Organization primary and personal backup
+
+The owner requires all verified public work on main and all release tags to be pushed to both https://github.com/radix-Lunaris/Auralis (primary) and https://github.com/Lunaris617/Auralis (backup). Publish matching GitHub Releases with identical notes and verified standard assets. See docs/REPOSITORIES.md. Confirm both remote heads, tag objects and asset hashes; a successful push to one target does not complete delivery.
+
+Preserve contributor authorship and public history. Routine updates are fast-forward only; the owner authorized the initial organization history reconciliation separately. Never publish private hooks, attachments, generated local configuration, tools or signing material, including in ancestor commits or release assets. Do not use a mirror push or blindly push local task branches. A local publish remote has both push URLs, origin tracks the organization and backup tracks the personal repository; configure them again in fresh clones.
+
+Use cloud source history instead of duplicate old public working copies or installers. Protect uncommitted work, local-only material, the latest standard and private packages with their respective source payloads, verification records and the active SDK. Review every retained export's build manifest before deleting setup-build jobs; the artifact cleanup helper alone may only protect the standard job.

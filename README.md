@@ -2,6 +2,8 @@
 
 本仓库采用 GPL-3.0-only，保留上游 MIT 与 Microsoft 驱动许可声明。当前开发基线和本地工具边界见 [开发基线](docs/DEVELOPMENT-BASELINE.md)。
 
+[组织主仓库](https://github.com/radix-Lunaris/Auralis) · [个人备份](https://github.com/Lunaris617/Auralis) · [最新发行版](https://github.com/radix-Lunaris/Auralis/releases/latest)。源码、标签与标准发行版双向核对后同步，流程见 [仓库与双推](docs/REPOSITORIES.md)。
+
 
 Windows x64 原生音频工作站：WPF 控制台、自制 WaveRT 驱动、音频引擎和独立 ASIO 模块。输入通道和输出通道在安装时分别选择 1–10 条，默认各 3 条。输入只公开为 Windows 播放入口，虚拟输出只公开为 Windows 录音出口，引擎通过带版本协议的私有 KS PCM 桥接读写驱动。混音内部使用 float32，最高配置为 384 kHz；外部格式仍以接口和设备的实际协商结果为准。
 
